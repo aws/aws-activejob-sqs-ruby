@@ -84,6 +84,9 @@ module Aws
         QUEUE_KEY_REGEX =
           /AWS_ACTIVE_JOB_SQS_(\w+)_(#{QUEUE_ENV_CONFIGS.map(&:upcase).join('|')})/.freeze
 
+        # @api private
+        USER_AGENT_FRAMEWORK = 'aws-activejob-sqs'
+
         # Don't use this method directly: Configuration is a singleton class,
         # use {Aws::ActiveJob::SQS.config Aws::ActiveJob::SQS.config}
         # to access the singleton config instance and use
@@ -204,11 +207,7 @@ module Aws
         end
 
         def client
-          @client ||= begin
-            client = Aws::SQS::Client.new
-            client.config.user_agent_frameworks << 'aws-activejob-sqs'
-            client
-          end
+          @client ||= register_user_agent_framework(Aws::SQS::Client.new)
         end
 
         QUEUE_CONFIGS.each do |key|
@@ -246,8 +245,14 @@ module Aws
         def apply_attributes(options)
           options.each_key do |opt_name|
             instance_variable_set("@#{opt_name}", options[opt_name])
-            client.config.user_agent_frameworks << 'aws-activejob-sqs' if opt_name == :client
+            register_user_agent_framework(client) if opt_name == :client
           end
+        end
+
+        def register_user_agent_framework(client)
+          frameworks = client.config.user_agent_frameworks
+          frameworks << USER_AGENT_FRAMEWORK unless frameworks.include?(USER_AGENT_FRAMEWORK)
+          client
         end
 
         # resolve ENV for global and queue specific options
