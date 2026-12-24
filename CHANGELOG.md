@@ -1,6 +1,8 @@
 Unreleased Changes
 ------------------
 
+* Issue - Avoid duplicate `aws-activejob-sqs` entries in client User-Agent framework lists.
+
 1.2.0 (2026-08-17)
 ------------------
 
