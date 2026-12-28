@@ -138,6 +138,29 @@ module Aws
             expect(Aws::SQS::Client).to receive(:new).and_return(client)
             cfg.client
           end
+
+          it 'adds its user agent framework when setting a client' do
+            client = Aws::SQS::Client.new(stub_responses: true)
+            cfg = Aws::ActiveJob::SQS::Configuration.new
+
+            cfg.client = client
+
+            expect(cfg.client).to be(client)
+            expect(client.config.user_agent_frameworks).to eq(['aws-activejob-sqs'])
+          end
+
+          it 'adds its user agent framework once when reusing a client' do
+            client = Aws::SQS::Client.new(
+              stub_responses: true,
+              user_agent_frameworks: ['other-framework']
+            )
+
+            2.times { Aws::ActiveJob::SQS::Configuration.new(client: client) }
+
+            expect(client.config.user_agent_frameworks).to eq(
+              %w[other-framework aws-activejob-sqs]
+            )
+          end
         end
 
         describe '#poller_error_handler' do
