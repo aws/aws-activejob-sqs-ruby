@@ -139,6 +139,16 @@ module Aws
             cfg.client
           end
 
+          it 'adds its user agent framework when setting a client' do
+            client = Aws::SQS::Client.new(stub_responses: true)
+            cfg = Aws::ActiveJob::SQS::Configuration.new
+
+            cfg.client = client
+
+            expect(cfg.client).to be(client)
+            expect(client.config.user_agent_frameworks).to eq(['aws-activejob-sqs'])
+          end
+
           it 'adds its user agent framework once when reusing a client' do
             client = Aws::SQS::Client.new(
               stub_responses: true,

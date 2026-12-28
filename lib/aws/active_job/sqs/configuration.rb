@@ -190,7 +190,7 @@ module Aws
 
         # @api private
         attr_writer :max_messages, :message_group_id, :visibility_timeout,
-                    :poller_error_handler, :permanent_failure_handler, :client
+                    :poller_error_handler, :permanent_failure_handler
 
         def excluded_deduplication_keys=(keys)
           @excluded_deduplication_keys = keys.map(&:to_s) | ['job_id']
@@ -204,6 +204,10 @@ module Aws
         def permanent_failure_handler(&block)
           @permanent_failure_handler = block if block_given?
           @permanent_failure_handler
+        end
+
+        def client=(client)
+          @client = register_user_agent_framework(client)
         end
 
         def client
